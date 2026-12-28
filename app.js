@@ -56,8 +56,8 @@ const PORT = process.env.PORT || 5000;
 mongoose.connect(process.env.MONGODBURI)
     .then(() => {
         console.log('Connected to MongoDB database');
-        app.listen(PORT, () => {
-            console.log(`Server is running at http://localhost:${PORT}`);
+        app.listen(PORT, '0.0.0.0', () => {
+            console.log(`Server is running on 0.0.0.0:${PORT}`);
         });
     })
     .catch((err) => {

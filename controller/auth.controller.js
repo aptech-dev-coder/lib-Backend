@@ -270,7 +270,7 @@ export const loginPost = async (req, res) => {
             maxAge: 3600000, // 1 hour
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // True in production (HTTPS), false in local dev
-            sameSite: 'lax'
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
         });
         return res.status(200).json({
             success: true,
@@ -292,7 +292,7 @@ export const logout = (req, res) => {
         res.clearCookie('token', {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax'
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
         });
         return res.status(200).json({ success: true, message: 'Logout successful' });
     } catch (error) {
