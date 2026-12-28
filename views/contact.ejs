@@ -1,0 +1,75 @@
+<%- include('Navbar') -%> 
+
+<div class="container my-7">
+  <!-- Center-aligned header block with updated typography -->
+  <div class="text-center mb-6">
+    <h1 class="text-3xl fw-bold fg-body">Contact Us</h1>
+    
+  </div>
+
+  <!-- Form container styled as a modern card element -->
+  <div class="card shadow-sm bg-body max-w-lg mx-auto p-5 rounded-5 border">
+    <form action="/pages/contact-us" method="post" class="vstack gap-4">
+      
+      <!-- Book Title Input Group -->
+      <div>
+        <label for="bookName" class="form-label text-sm fw-semibold fg-2 mb-2">Name</label>
+        <input type="text" 
+               id="bookName"
+               name="name" 
+               placeholder="e.g., The Great Gatsby" 
+               class="form-control rounded-4" 
+               required>
+      </div>
+
+      <!-- Author Input Group -->
+      <div>
+        <label for="bookAuthor" class="form-label text-sm fw-semibold fg-2 mb-2">Email</label>
+        <input type="email" 
+               id="bookAuthor"
+               name="email" 
+               placeholder="e.g., F. Scott Fitzgerald" 
+               class="form-control rounded-4" 
+               required>
+      </div>
+
+      <!-- Image URL Input Group -->
+      <div>
+        <label for="bookImage" class="form-label text-sm fw-semibold fg-2 mb-2">Message</label>
+        <input type="text" 
+               id="bookImage"
+               name="message" 
+               placeholder="e.g., https://example.com" 
+               class="form-control rounded-4" 
+               required
+               multiple
+               >
+      </div>
+
+      <!-- Price Input Group -->
+      <!-- <div>
+        <label for="bookPrice" class="form-label text-sm fw-semibold fg-2 mb-2">Price</label>
+        <div class="input-group">
+          <span class="input-group-text bg-1 rounded-start-4 fg-3">$</span>
+          <input type="number" 
+                 id="bookPrice"
+                 name="price" 
+                 placeholder="0.00" 
+                 step="0.01"
+                 min="0"
+                 class="form-control rounded-end-4" 
+                 required>
+        </div>
+      </div> -->
+
+      <!-- Action Button Group -->
+      <div class="hstack gap-3 pt-2">
+        <a href="/pages" class="btn-text theme-secondary w-50 rounded-4 text-center py-2 fw-medium decoration-none">Cancel</a>
+        <button type="submit" class="btn-solid theme-primary w-50 rounded-4 py-2 fw-medium">Add Book</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<%- include('Footer') -%>

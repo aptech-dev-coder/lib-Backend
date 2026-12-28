@@ -1,0 +1,82 @@
+<%- include('Navbar') -%> 
+
+<div class="container my-7">
+  <!-- Center-aligned header block -->
+  <div class="text-center mb-6">
+    <h1 class="text-3xl fw-bold fg-body">Update Book</h1>
+    <p class="fg-3 text-sm">Modify the details below to update the book record.</p>
+  </div>
+
+  <!-- Form container styled as a modern card element -->
+  <div class="card shadow-sm bg-body max-w-lg mx-auto p-5 rounded-5 border">
+    <!-- Fixed: Updated form action path to dynamically pass the book ID -->
+    <form action="/pages/edit/<%= book._id %>?_method=PUT" method="post" class="vstack gap-4">
+      
+      <!-- Hidden field for ID (useful safeguard depending on backend setup) -->
+      <input type="hidden" name="_id" value="<%= book._id %>">
+      
+      <!-- Book Title Input Group -->
+      <div>
+        <label for="bookName" class="form-label text-sm fw-semibold fg-2 mb-2">Book Name</label>
+        <input type="text" 
+               id="bookName"
+               name="name" 
+               value="<%= book.name %>"
+               placeholder="Enter Book Name" 
+               class="form-control rounded-4" 
+               required>
+      </div>
+
+      <!-- Author Input Group -->
+      <div>
+        <label for="bookAuthor" class="form-label text-sm fw-semibold fg-2 mb-2">Author</label>
+        <input type="text" 
+               id="bookAuthor"
+               name="author" 
+               value="<%= book.author %>"
+               placeholder="Enter Book Author" 
+               class="form-control rounded-4" 
+               required>
+      </div>
+
+      <!-- Image URL Input Group -->
+      <div>
+        <label for="bookImage" class="form-label text-sm fw-semibold fg-2 mb-2">Cover Image URL</label>
+        <input type="url" 
+               id="bookImage"
+               name="image" 
+               value="<%= book.image %>"
+               placeholder="Enter Book Image URL" 
+               class="form-control rounded-4" 
+               required>
+      </div>
+
+      <!-- Price Input Group -->
+      <div>
+        <label for="bookPrice" class="form-label text-sm fw-semibold fg-2 mb-2">Price</label>
+        <div class="input-group">
+          <span class="input-group-text bg-1 rounded-start-4 fg-3">$</span>
+          <input type="number" 
+                 id="bookPrice"
+                 name="price" 
+                 value="<%= book.price %>"
+                 placeholder="0.00" 
+                 step="0.01"
+                 min="0"
+                 class="form-control rounded-end-4" 
+                 required>
+        </div>
+      </div>
+
+      <!-- Action Button Group -->
+      <div class="hstack gap-3 pt-2">
+        <a href="/pages" class="btn-text theme-secondary w-50 rounded-4 text-center py-2 fw-medium decoration-none">Cancel</a>
+        <!-- Fixed: Changed label to Update Book -->
+        <button type="submit" class="btn-solid theme-primary w-50 rounded-4 py-2 fw-medium">Update Book</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<%- include('Footer') -%>
