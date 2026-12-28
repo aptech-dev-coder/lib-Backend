@@ -33,7 +33,21 @@ app.set('view engine', 'ejs');
 
 // Health check route
 app.get('/', (req, res) => {
-    res.json({ success: true, message: 'Welcome to Library API' });
+    res.status(200).json({
+        success: mongoose.connection.readyState === 1,
+        message: mongoose.connection.readyState === 1
+            ? 'Welcome to Library API'
+            : 'API is starting; database is not ready',
+        database: mongoose.connection.readyState === 1 ? 'connected' : 'connecting'
+    });
+});
+
+app.get('/healthz', (req, res) => {
+    res.status(200).json({
+        status: 'ok',
+        listening: true,
+        database: mongoose.connection.readyState === 1 ? 'connected' : 'connecting'
+    });
 });
 
 // FIX: Replaced insecure `jwt.decode` with `tokenVerify` middleware (`jwt.verify`)
@@ -52,15 +66,22 @@ app.use('/api/v1/order', OrderRoute);
 
 // Database connection & server startup
 const PORT = process.env.PORT || 5000;
+const HOST = '0.0.0.0';
 
-mongoose.connect(process.env.MONGODBURI)
-    .then(() => {
-        console.log('Connected to MongoDB database');
-        app.listen(PORT, '0.0.0.0', () => {
-            console.log(`Server is running on 0.0.0.0:${PORT}`);
-        });
+app.listen(PORT, HOST, () => {
+    console.log(`Server is listening on ${HOST}:${PORT}`);
+});
+
+if (!process.env.MONGODBURI) {
+    console.error('MONGODBURI is missing. API routes that need MongoDB will fail.');
+} else {
+    mongoose.connect(process.env.MONGODBURI, {
+        serverSelectionTimeoutMS: 10000
     })
-    .catch((err) => {
-        console.error('MongoDB connection error:', err.message);
-        process.exit(1);
-    });
+        .then(() => {
+            console.log('Connected to MongoDB database');
+        })
+        .catch((err) => {
+            console.error('MongoDB connection error:', err.message);
+        });
+}
