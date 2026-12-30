@@ -1,11 +1,10 @@
-// FIX: Load .env FIRST before any other module imports (prevents empty process.env in Cloudinary/JWT)
+// FIX: Load .env FIRST before any other module imports
 import 'dotenv/config';
 
 import express from 'express';
 import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import multer from 'multer';
 
 import AuthRoute from './Routes/auth.routes.js';
 import ContactRoute from './Routes/contact.routes.js';
@@ -31,13 +30,37 @@ app.use(cookieParser());
 app.use(express.static('public'));
 app.set('view engine', 'ejs');
 
+// Serverless-safe MongoDB connection caching
+let isConnected = false;
+const connectDB = async () => {
+    if (isConnected || mongoose.connection.readyState === 1) return;
+    if (!process.env.MONGODBURI) {
+        console.error('MONGODBURI is missing.');
+        return;
+    }
+    await mongoose.connect(process.env.MONGODBURI, {
+        serverSelectionTimeoutMS: 10000
+    });
+    isConnected = true;
+    console.log('Connected to MongoDB database');
+};
+
+// Ensure DB is connected before handling API requests
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (err) {
+        console.error('MongoDB connection error:', err.message);
+        res.status(500).json({ success: false, message: 'Database connection failed' });
+    }
+});
+
 // Health check route
 app.get('/', (req, res) => {
     res.status(200).json({
         success: mongoose.connection.readyState === 1,
-        message: mongoose.connection.readyState === 1
-            ? 'Welcome to Library API'
-            : 'API is starting; database is not ready',
+        message: 'Welcome to Library API',
         database: mongoose.connection.readyState === 1 ? 'connected' : 'connecting'
     });
 });
@@ -45,12 +68,10 @@ app.get('/', (req, res) => {
 app.get('/healthz', (req, res) => {
     res.status(200).json({
         status: 'ok',
-        listening: true,
         database: mongoose.connection.readyState === 1 ? 'connected' : 'connecting'
     });
 });
 
-// FIX: Replaced insecure `jwt.decode` with `tokenVerify` middleware (`jwt.verify`)
 app.get('/api/v1/me', tokenVerify, (req, res) => {
     return res.status(200).json({ success: true, user: req.user });
 });
@@ -61,27 +82,17 @@ app.use('/api/v1/book', BooksRoute);
 app.use('/api/v1/author', AuthorRoutes);
 app.use('/api/v1/category', CategoryRoutes);
 app.use('/api/v1/contact', ContactRoute);
-app.use('/api/v1/cart', CartRoute); // Mounted newly completed cart routes
+app.use('/api/v1/cart', CartRoute);
 app.use('/api/v1/order', OrderRoute);
 
-// Database connection & server startup
-const PORT = process.env.PORT || 5000;
-const HOST = '0.0.0.0';
-
-app.listen(PORT, HOST, () => {
-    console.log(`Server is listening on ${HOST}:${PORT}`);
-});
-
-if (!process.env.MONGODBURI) {
-    console.error('MONGODBURI is missing. API routes that need MongoDB will fail.');
-} else {
-    mongoose.connect(process.env.MONGODBURI, {
-        serverSelectionTimeoutMS: 10000
-    })
-        .then(() => {
-            console.log('Connected to MongoDB database');
-        })
-        .catch((err) => {
-            console.error('MongoDB connection error:', err.message);
-        });
+// Only run app.listen locally (Vercel handles the server automatically)
+if (!process.env.VERCEL) {
+    const PORT = process.env.PORT || 5000;
+    const HOST = '0.0.0.0';
+    app.listen(PORT, HOST, () => {
+        console.log(`Server is listening on ${HOST}:${PORT}`);
+    });
 }
+
+// Required by Vercel
+export default app;
