@@ -31,18 +31,41 @@ app.use(express.static('public'));
 app.set('view engine', 'ejs');
 
 // Serverless-safe MongoDB connection caching
-let isConnected = false;
+let cached = global.mongoose;
+if (!cached) {
+    cached = global.mongoose = { conn: null, promise: null };
+}
+
 const connectDB = async () => {
-    if (isConnected || mongoose.connection.readyState === 1) return;
-    if (!process.env.MONGODBURI) {
-        console.error('MONGODBURI is missing.');
-        return;
+    if (cached.conn && mongoose.connection.readyState === 1) {
+        return cached.conn;
     }
-    await mongoose.connect(process.env.MONGODBURI, {
-        serverSelectionTimeoutMS: 10000
-    });
-    isConnected = true;
-    console.log('Connected to MongoDB database');
+
+    // Support common MongoDB env variable names automatically
+    const mongoUri = process.env.MONGODBURI || process.env.MONGODB_URI || process.env.MONGO_URI;
+
+    if (!mongoUri) {
+        throw new Error('MongoDB URI is missing in Environment Variables (expected MONGODBURI, MONGODB_URI, or MONGO_URI)');
+    }
+
+    if (!cached.promise) {
+        cached.promise = mongoose.connect(mongoUri, {
+            bufferCommands: false,
+            serverSelectionTimeoutMS: 10000
+        }).then((mongooseInstance) => {
+            console.log('Connected to MongoDB database');
+            return mongooseInstance;
+        });
+    }
+
+    try {
+        cached.conn = await cached.promise;
+    } catch (err) {
+        cached.promise = null;
+        throw err;
+    }
+
+    return cached.conn;
 };
 
 // Ensure DB is connected before handling API requests
@@ -52,7 +75,11 @@ app.use(async (req, res, next) => {
         next();
     } catch (err) {
         console.error('MongoDB connection error:', err.message);
-        res.status(500).json({ success: false, message: 'Database connection failed' });
+        res.status(500).json({
+            success: false,
+            message: 'Database connection failed',
+            error: err.message
+        });
     }
 });
 
