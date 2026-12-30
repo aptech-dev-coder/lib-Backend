@@ -22,10 +22,21 @@ import { tokenVerify } from './middleware/auth.middleware.js';
 // Express app initialize kar rahe hain
 const app = express();
 
-// CORS setting: Frontend ko allow karta hai ke wo HTTP-only cookies aur requests backend ko bhej sake
+// CORS setting: Live frontend aur local development frontend ko allow karta hai
+const allowedOrigins = [
+    process.env.CLIENT_URL,
+    'https://lib-frontend-pi.vercel.app',
+    'http://localhost:5173'
+].filter(Boolean);
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173', // Live frontend URL ya local React URL
-    credentials: true // Cookies aur authentication headers allow karne ke liye
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error(`CORS blocked origin: ${origin}`));
+    },
+    credentials: true
 }));
 
 // Built-in middlewares
